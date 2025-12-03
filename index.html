@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AniWorld – Explore Anime</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#7c3aed;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,#071021 0%, #051129 60%); color:#e6eef8;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+    }
+
+    /* Top nav */
+    .nav{display:flex;gap:18px;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ff6b6b);display:grid;place-items:center;font-weight:800;color:white}
+    h1{margin:0;font-size:20px}
+    .nav-right{display:flex;gap:12px;align-items:center}
+
+    /* Search & filters */
+    .controls{max-width:1200px;margin:20px auto 28px;display:flex;gap:12px;align-items:center}
+    .search{flex:1;display:flex;align-items:center;background:var(--glass);padding:10px 14px;border-radius:12px;border:1px solid var(--glass-2)}
+    .search input{background:transparent;border:0;outline:none;color:inherit;font-size:15px;width:100%}
+    .select, .btn{background:var(--card);border:1px solid var(--glass-2);padding:10px 14px;border-radius:10px;color:var(--muted)}
+    .btn{cursor:pointer;color:white;background:linear-gradient(90deg,var(--accent),#4f46e5)}
+
+    /* Grid */
+    .grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .card img{width:100%;height:200px;object-fit:cover;display:block}
+    .card-body{padding:12px}
+    .title{font-weight:700;margin:0 0 6px}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{font-size:12px;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:999px;color:var(--muted)}
+    .actions{display:flex;gap:8px;margin-top:10px}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:24px}
+    .modal{width:100%;max-width:900px;background:linear-gradient(180deg,#071428, #061226);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .modal img{width:100%;height:320px;object-fit:cover;border-radius:8px}
+    .close{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:18px}
+
+    /* Footer */
+    footer{max-width:1200px;margin:38px auto 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+
+    /* Responsive */
+    @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.modal-grid{grid-template-columns:1fr} }
+    @media (max-width:600px){body{padding:18px}.grid{grid-template-columns:1fr}.search{padding:8px}.brand h1{font-size:16px}.modal img{height:200px}}
+
+    /* small utility */
+    .muted{color:var(--muted)}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02)}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <div class="logo">AW</div>
+      <div>
+        <h1>AniWorld</h1>
+        <div class="muted" style="font-size:12px">Discover trending anime — curated art, synopses & trailers</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="pill muted">Explore</div>
+      <button class="btn" id="toggleTheme">Toggle Theme</button>
+    </div>
+  </nav>
+
+  <section class="controls">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="margin-right:8px;opacity:0.8"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <input placeholder="Search anime title or tag..." id="searchInput" />
+    </div>
+    <select id="genreSelect" class="select">
+      <option value="all">All genres</option>
+      <option>Action</option>
+      <option>Adventure</option>
+      <option>Slice of Life</option>
+      <option>Fantasy</option>
+      <option>Romance</option>
+      <option>Drama</option>
+      <option>Comedy</option>
+    </select>
+    <button class="btn" id="shuffleBtn">Shuffle</button>
+  </section>
+
+  <main class="grid" id="cardsGrid">
+    <!-- cards injected by JS -->
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <h2 id="modalTitle" style="margin:0">Title</h2>
+          <div class="muted" id="modalSubtitle">Year • Genre</div>
+        </div>
+        <div>
+          <button class="close" id="modalClose">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-grid">
+        <img id="modalImg" src="" alt="poster" />
+        <div>
+          <p id="modalDesc" class="muted">Description</p>
+          <div style="margin-top:12px"><strong>Tags</strong></div>
+          <div id="modalTags" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
+          <div style="margin-top:18px">
+            <a id="modalTrailer" href="#" target="_blank" class="btn">Watch Trailer</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>Made with ❤️ for anime fans • OtakuHub</div>
+    <div class="muted">Tip: click any card to open details</div>
+  </footer>
+
+  <script>
+    // Sample dataset — replace or expand with API calls later
+    const animes = [
+      {id:1,title:'Jujutsu Kaisen',year:2020,genre:'Action',tags:['Shonen','Curses','Sorcery'],img:'https://i.pinimg.com/1200x/41/0e/ef/410eef570aa4f9f0321621e6b7194438.jpg',desc:'Yuji Itadori joins Jujutsu Sorcerers to fight curses and save humanity.',trailer:'#'},
+      {id:2,title:'Classroom of the Elite',year:2017,genre:'Drama',tags:['Psychological','School','Thriller'],img:'https://i.pinimg.com/1200x/85/3c/cd/853ccd215f1a4e2deaf33d4e9949fd40.jpg',desc:'Ayanokoji navigates a harsh merit-based school system filled with secrets.',trailer:'#'},
+      {id:3,title:'Demon Slayer',year:2019,genre:'Action',tags:['Demons','Sword','Adventure'],img:'https://i.pinimg.com/1200x/11/c0/d1/11c0d1cc6d46a6c976f0daa697352a13.jpg',desc:'Tanjiro Kamado trains to defeat demons and save his sister Nezuko.',trailer:'#'},
+      {id:4,title:'Blue Lock',year:2022,genre:'Sports',tags:['Football','Competition','Shonen'],img:'https://i.pinimg.com/1200x/45/6c/51/456c5132816a1a7a4f4ffb86e1704883.jpg',desc:'A high-stakes soccer program aims to create the world’s greatest striker.',trailer:'#'},
+      {id:5,title:'Horimiya',year:2021,genre:'Romance',tags:['Slice of Life','School','Love'],img:'https://i.pinimg.com/1200x/6a/5f/4e/6a5f4e94886d867f22e9dd54242e5fbd.jpg',desc:'A wholesome romance between two students with hidden sides.',trailer:'#'},
+      {id:6,title:'Spy x Family',year:2022,genre:'Comedy',tags:['Espionage','Family','Action'],img:'https://i.pinimg.com/736x/83/1c/2c/831c2c09bd3dd04fd00221ff3bc1a38c.jpg',desc:'A spy, an assassin, and a telepath form an unexpected family.',trailer:'#'}
+    ];
+
+    const grid = document.getElementById('cardsGrid');
+    const modal = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalImg = document.getElementById('modalImg');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalTags = document.getElementById('modalTags');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const trailerLink = document.getElementById('modalTrailer');
+
+    function createCard(anime){
+      const d = document.createElement('div'); d.className='card';
+      d.innerHTML = `
+        <img loading="lazy" src="${anime.img}" alt="${anime.title}" />
+        <div class="card-body">
+          <h3 class="title">${anime.title}</h3>
+          <div class="meta">${anime.year} • ${anime.genre}</div>
+          <div class="tags">${anime.tags.map(t=>`<div class="tag">${t}</div>`).join('')}</div>
+          <div class="actions">
+            <button class="btn" data-id="${anime.id}">Details</button>
+            <button class="select" onclick="share(${anime.id})">Share</button>
+          </div>
+        </div>
+      `;
+      // open modal on click
+      d.querySelector('.btn').addEventListener('click',()=>openModal(anime.id));
+      return d;
+    }
+
+    function render(list){
+      grid.innerHTML='';
+      list.forEach(a=>grid.appendChild(createCard(a)));
+    }
+
+    function openModal(id){
+      const a = animes.find(x=>x.id===id);
+      modalTitle.textContent = a.title;
+      modalImg.src = a.img;
+      modalDesc.textContent = a.desc;
+      modalSubtitle.textContent = `${a.year} • ${a.genre}`;
+      trailerLink.href = a.trailer;
+      modalTags.innerHTML = a.tags.map(t=>`<div class="tag">${t}</div>`).join('');
+      modal.style.display='flex';
+      document.body.style.overflow='hidden';
+    }
+
+    document.getElementById('modalClose').addEventListener('click',()=>{ modal.style.display='none'; document.body.style.overflow='';});
+    document.getElementById('modalBackdrop').addEventListener('click', (e)=>{ if(e.target===modal) { modal.style.display='none'; document.body.style.overflow=''; } });
+
+    function share(id){
+      const a = animes.find(x=>x.id===id);
+      if(navigator.share){
+        navigator.share({title:a.title,text:a.desc,url:location.href}).catch(()=>{});
+      } else {
+        prompt('Share this anime — copy the text',`${a.title} — ${a.desc}`);
+      }
+    }
+
+    // Controls
+    const search = document.getElementById('searchInput');
+    const genre = document.getElementById('genreSelect');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+
+    function filterAndRender(){
+      const q = search.value.trim().toLowerCase();
+      const g = genre.value;
+      let filtered = animes.filter(a=>{
+        const inTitle = a.title.toLowerCase().includes(q);
+        const inTags = a.tags.join(' ').toLowerCase().includes(q);
+        const genreMatch = (g==='all') || a.genre===g;
+        return (inTitle || inTags) && genreMatch;
+      });
+      render(filtered);
+    }
+
+    search.addEventListener('input',filterAndRender);
+    genre.addEventListener('change',filterAndRender);
+    shuffleBtn.addEventListener('click',()=>{
+      animes.sort(()=>Math.random()-0.5);
+      filterAndRender();
+    });
+
+    // initial render
+    render(animes);
+
+    // small theme toggle (light/dark) — simple example
+    document.getElementById('toggleTheme').addEventListener('click', ()=>{
+      if(document.documentElement.style.getPropertyValue('--bg')==='#0f1724'){
+        document.documentElement.style.setProperty('--bg','#f6f8fb');
+        document.documentElement.style.setProperty('--card','#ffffff');
+        document.documentElement.style.setProperty('--muted','#5b6b7a');
+        document.documentElement.style.setProperty('--accent','#ff6b6b');
+        document.body.style.background = 'linear-gradient(180deg,#f8fafc,#eef2ff)';
+        document.body.style.color = '#0b1220';
+      } else {
+        document.documentElement.style.setProperty('--bg','#0f1724');
+        document.documentElement.style.setProperty('--card','#0b1220');
+        document.documentElement.style.setProperty('--muted','#9aa4b2');
+        document.documentElement.style.setProperty('--accent','#7c3aed');
+        document.body.style.background = 'linear-gradient(180deg,#071021 0%, #051129 60%)';
+        document.body.style.color = '#e6eef8';
+      }
+    });
+
+    // Accessibility: keyboard open first card
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ const first = animes[0]; if(first) openModal(first.id);} });
+  </script>
+</body>
+</html>
+
